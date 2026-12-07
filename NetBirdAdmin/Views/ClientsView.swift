@@ -208,6 +208,9 @@ struct PeerDetailView: View {
                             if store.peerIsOutdated(p) { Pill(text: "Update", color: .nbOrange) }
                         }
                     }
+                    NavigationLink { PolicyEditorView(policyID: nil, presetDestinationPeer: p.id) } label: {
+                        Label("Zugriffsregel auf diesen Peer", systemImage: "checkmark.shield")
+                    }
                     NavigationLink { DebugBundleView(peer: p) } label: {
                         Label("Debug-Paket anfordern", systemImage: "ladybug")
                     }

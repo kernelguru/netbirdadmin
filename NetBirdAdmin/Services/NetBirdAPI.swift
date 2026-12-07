@@ -200,6 +200,15 @@ struct NetBirdAPI {
     func updatePolicyRaw(_ id: String, _ body: JSONValue) async throws -> NBPolicy { try Self.typed(try await rawPut("/policies/\(id)", body)) }
     func deletePolicy(_ id: String) async throws { try await delete("/policies/\(id)") }
 
+    // MARK: Posture-Checks
+
+    func postureChecks() async throws -> [PostureCheckItem] {
+        (try await rawGet("/posture-checks").arrayValue ?? []).compactMap(PostureCheckItem.init(raw:))
+    }
+    func createPostureCheck(_ body: JSONValue) async throws { _ = try await rawSend("POST", "/posture-checks", body) }
+    func updatePostureCheck(_ id: String, _ body: JSONValue) async throws { _ = try await rawPut("/posture-checks/\(id)", body) }
+    func deletePostureCheck(_ id: String) async throws { try await delete("/posture-checks/\(id)") }
+
     // MARK: DNS
 
     func nameserverGroups() async throws -> [NameserverGroup] { try await get("/dns/nameservers") }

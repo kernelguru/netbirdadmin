@@ -26,6 +26,7 @@ struct NBPolicyRule: Decodable, Hashable {
     var destinations: [GroupMinimum]?
     var destinationResource: ResourceRef?
     var sourceResource: ResourceRef?
+    var authorizedGroups: [String: [String]]?
 
     var portText: String {
         let p = (ports ?? []) + (portRanges ?? []).map { "\($0.start)-\($0.end)" }
@@ -40,6 +41,39 @@ struct NBPolicy: Decodable, Hashable, Identifiable {
     var enabled: Bool
     var rules: [NBPolicyRule]
     var sourcePostureChecks: [String]?
+}
+
+// MARK: - Posture-Checks
+
+/// Posture-Check, roh gelesen (Schlüssel in `checks` bleiben snake_case).
+struct PostureCheckItem: Hashable, Identifiable {
+    let id: String
+    var name: String
+    var description: String
+    var checks: JSONValue
+
+    init?(raw: JSONValue) {
+        guard let id = raw["id"]?.stringValue else { return nil }
+        self.id = id
+        name = raw["name"]?.stringValue ?? id
+        description = raw["description"]?.stringValue ?? ""
+        checks = raw["checks"] ?? .object([:])
+    }
+
+    var summary: String {
+        var parts: [String] = []
+        if let v = checks["nb_version_check"]?["min_version"]?.stringValue { parts.append("NetBird ≥ \(v)") }
+        if checks["os_version_check"]?.objectValue?.isEmpty == false { parts.append("OS-Version") }
+        if let g = checks["geo_location_check"] {
+            parts.append("Standort \(g["action"]?.stringValue == "deny" ? "verbieten" : "erlauben")")
+        }
+        if let r = checks["peer_network_range_check"] {
+            parts.append("Netz \(r["action"]?.stringValue == "deny" ? "verbieten" : "erlauben")")
+        }
+        if checks["process_check"] != nil { parts.append("Prozesse") }
+        if checks["certificate_check"] != nil { parts.append("Zertifikat") }
+        return parts.isEmpty ? "keine Prüfungen" : parts.joined(separator: " · ")
+    }
 }
 
 // MARK: - Netzwerke

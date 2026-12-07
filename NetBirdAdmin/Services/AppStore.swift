@@ -19,6 +19,7 @@ final class AppStore {
     var account: NBAccount?
     var users: [NBUser] = []
     var policies: [NBPolicy] = []
+    var postureChecks: [PostureCheckItem] = []
     var networks: [NBNetwork] = []
     var nameserverGroups: [NameserverGroup] = []
     var dnsZones: [DNSZone] = []
@@ -81,7 +82,7 @@ final class AppStore {
     func clear() {
         peers = []; groups = []; setupKeys = []; routes = []
         services = []; clusters = []; domains = []; account = nil
-        users = []; resources = []; policies = []; networks = []; nameserverGroups = []; dnsZones = []
+        users = []; resources = []; policies = []; postureChecks = []; networks = []; nameserverGroups = []; dnsZones = []
     }
 
     // MARK: Abgeleitete Werte
@@ -190,6 +191,12 @@ final class AppStore {
     func loadPolicies() async {
         guard let api = try? api() else { return }
         do { policies = try await api.policies().sorted { $0.name.lowercased() < $1.name.lowercased() } }
+        catch { lastError = error.localizedDescription }
+    }
+
+    func loadPostureChecks() async {
+        guard let api = try? api() else { return }
+        do { postureChecks = try await api.postureChecks().sorted { $0.name.lowercased() < $1.name.lowercased() } }
         catch { lastError = error.localizedDescription }
     }
 
